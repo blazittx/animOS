@@ -7,13 +7,28 @@ const block = (id, col, row, w = 4, h = 4) => ({ id, type: "block", col, row, w,
 const desktop = defaultGrid(false);
 const mobile = defaultGrid(true);
 
-test("Finance template preserves cell size, phase and mobile scaling", () => {
+test("grid preserves Finance desktop alignment and centers the mobile board", () => {
   assert.deepEqual(gridMetrics(1920, 1080, desktop, false), { cell: 45, x: 196.2, y: 104.4 });
-  assert.deepEqual(gridMetrics(390, 844, mobile, true), { cell: 45, x: 16.2, y: 14.4 });
+  assert.deepEqual(gridMetrics(390, 844, mobile, true), { cell: 45, x: 15, y: 17 });
   for (const [width, grid] of [[320, mobile], [768, desktop], [1260, desktop]]) {
     const { cell, x, y } = gridMetrics(width, 620, grid, grid === mobile);
     assert.ok(x >= 0 && y >= 0 && x + cell * grid.columns <= width);
   }
+});
+
+test("phone grids fit the space between the status bar and home indicator", () => {
+  for (const [width, height, top, bottom] of [
+    [320, 568, 20, 0], [375, 667, 20, 0], [390, 844, 47, 34],
+    [393, 852, 59, 34], [430, 932, 59, 34],
+  ]) {
+    const available = height - top - bottom;
+    const { cell, x, y } = gridMetrics(width, available, mobile, true);
+    assert.ok(x >= 0 && x + cell * mobile.columns <= width);
+    assert.ok(y >= 0 && y + cell * mobile.rows <= available + 0.001);
+  }
+  const short = gridMetrics(667, 320, mobile, true);
+  assert.equal(short.y, 0);
+  assert.equal(short.cell, 30);
 });
 
 test("every page fits and round-trips independently on phone and desktop", () => {

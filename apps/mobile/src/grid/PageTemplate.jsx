@@ -177,7 +177,7 @@ export default function PageTemplate({ page, panels, actions, notify, output }) 
         if (desktop || e.target.closest(".block")) open(e);
       }} style={{
         "--cell": `${cell}px`, "--x": `${x}px`, "--y": `${y}px`,
-        "--gap": `${gap}px`, "--radius": `${radius}px`,
+        "--gap": `${mode === "mobile" ? clamp(2 * cell - 44, 0, gap) : gap}px`, "--radius": `${radius}px`,
       }}>
         <div ref={board} className={`board ${outline ? "outlined" : ""} ${preview ? "moving" : ""}`}
           style={{ width: columns * cell, height: rows * cell }}

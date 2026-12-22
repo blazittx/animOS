@@ -29,10 +29,10 @@ strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space:
 .icon[aria-pressed=true] { color: white }
 .line, .timeline, .transport, .slider span, .palette { display: flex; align-items: center; justify-content: space-between; gap: 10px }
 .app {
-  height: 100dvh; display: flex; flex-direction: column;
+  height: 100vh; height: 100dvh; display: flex; flex-direction: column;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-main { display: flex; flex-direction: column; flex: 1; overflow: auto; scrollbar-width: none; overscroll-behavior: contain }
+main { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: auto; scrollbar-width: none; overscroll-behavior: contain }
 .app .widget[data-type=player] {
   --cap: calc((var(--w) * var(--cell) - var(--gap)) / 2);
   border-radius: var(--cap) var(--cap) var(--radius) var(--radius);
@@ -59,8 +59,8 @@ input[type=range] {
 }
 input[type=range]::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; background: #fff; border-radius: 50% }
 input[type=range]::-moz-range-thumb { width: 14px; height: 14px; background: #fff; border: 0; border-radius: 50% }
-.transport { width: 100%; max-width: 370px; margin: 0 auto; gap: 0 }
-.transport .icon:first-child { color: #aaa }
+.transport { width: 100%; max-width: 240px; margin: 0 auto; gap: 0 }
+.app:not([data-page=home]) .transport .icon:first-child { color: #aaa }
 .transport .icon[aria-pressed=true]::after { content: ''; position: absolute; margin-top: 30px; width: 4px; height: 4px; border-radius: 50%; background: white }
 .play { border-radius: 50%; width: 54px; height: 54px }
 .play svg { width: 23px; height: 23px }
@@ -78,7 +78,6 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; background: #ff
 .widget:is([data-type=importLink], [data-type=doneLink]) { border-color: white }
 .widget .destination svg { width: 18px; height: 18px; opacity: 1; margin: 0 9px 0 0 }
 .destination:hover { background: #ffffff0d }
-.app:not([data-page=home]) .transport { max-width: 240px }
 .filters { display: flex; gap: 6px }
 .filters button { flex: 1; padding: 0 6px }
 .library p { text-align: center; padding: 24px 0 12px }
@@ -128,7 +127,7 @@ dialog .danger { margin: 0 }
   .title, .timeline { margin-block: 0 }
   .dial { width: min(100%, max(90px, 100cqh - 154px)) }
 }
-@container (height < 90px) {
+@container (height < 94px) {
   .quick { padding-block: 2px; gap: 1px }
   .quick .widget-heading { line-height: 20px }
   .strip button { width: max(36px, 100cqh - 26px); min-height: 0 }

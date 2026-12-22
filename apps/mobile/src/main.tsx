@@ -213,11 +213,13 @@ function App({ initial, imports, warning }: { initial: Clip; imports: Item[]; wa
         <time>{timestamp(clip.duration)}</time>
       </div>
       <div className="transport">
-        <button className="icon" aria-label="Restart" onClick={() => player.current!.seek(0)}><RotateCcw /></button>
-        {page === 'home' && <button className="icon" aria-label="Previous animation" onClick={() => step(-1)}><SkipBack fill="currentColor" /></button>}
+        {page === 'home'
+          ? <button className="icon" aria-label="Previous animation" onClick={() => step(-1)}><SkipBack fill="currentColor" /></button>
+          : <button className="icon" aria-label="Restart" onClick={() => player.current!.seek(0)}><RotateCcw /></button>}
         <button className="play" aria-label={playing ? 'Pause' : 'Play'} onClick={() => play(!playing)}><Playback fill="currentColor" /></button>
-        {page === 'home' && <button className="icon" aria-label="Next animation" onClick={() => step(1)}><SkipForward fill="currentColor" /></button>}
-        <button className="icon" aria-label="Loop" aria-pressed={settings.loop} onClick={() => update({ loop: !settings.loop })}><Repeat /></button>
+        {page === 'home'
+          ? <button className="icon" aria-label="Next animation" onClick={() => step(1)}><SkipForward fill="currentColor" /></button>
+          : <button className="icon" aria-label="Loop" aria-pressed={settings.loop} onClick={() => update({ loop: !settings.loop })}><Repeat /></button>}
       </div>
     </>,
     quick: <div className="strip">

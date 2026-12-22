@@ -4,19 +4,22 @@ import { findSpace, isFree } from "./collision.js";
 export const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
 export const rectOf = ({ col, row, w, h }) => ({ col, row, w, h });
 
-// Preserve the template's grid phase and whole-cell centering when it fits.
 export function gridMetrics(width, height, { columns, rows }, mobile) {
-  const cell = Math.min(GRID_SIZE, width / columns);
+  // The scroller already excludes the safe areas. Scroll very short screens
+  // instead of shrinking the two-row buttons below a usable size.
+  const size = mobile ? clamp(height / rows, 30, GRID_SIZE) : GRID_SIZE;
+  const cell = Math.min(size, width / columns);
+  const freeWidth = Math.max(0, width - columns * cell);
+  const freeHeight = Math.max(0, height - rows * cell);
+  if (mobile) return { cell, x: freeWidth / 2, y: freeHeight / 2 };
+
+  // Preserve the Finance template's whole-cell alignment on desktop.
   const center = (space, phase) => {
     const origin = cell * phase;
     const snapped = origin + Math.round((space / 2 - origin) / cell) * cell;
     return snapped < 0 || snapped > space ? Math.max(0, space / 2) : snapped;
   };
-  return {
-    cell,
-    x: center(width - columns * cell, 0.36),
-    y: mobile ? cell * 0.32 : center(height - rows * cell, 0.32),
-  };
+  return { cell, x: center(freeWidth, 0.36), y: center(freeHeight, 0.32) };
 }
 
 export function gridPoint({ clientX, clientY }, board, columns) {
