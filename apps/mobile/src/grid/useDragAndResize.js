@@ -19,12 +19,8 @@ export function useDragAndResize(board, grid, commit) {
   useEffect(() => {
     const escape = e => { if (e.key === "Escape") cancel(); };
     window.addEventListener("keydown", escape);
-    window.addEventListener("blur", cancel);
-    window.addEventListener("resize", cancel);
     return () => {
       window.removeEventListener("keydown", escape);
-      window.removeEventListener("blur", cancel);
-      window.removeEventListener("resize", cancel);
       clearTimeout(gesture.current?.timer);
       cancelAnimationFrame(gesture.current?.frame);
     };
@@ -34,11 +30,9 @@ export function useDragAndResize(board, grid, commit) {
 
   function start(e, widget) {
     moved.current = false;
-    if (e.button !== 0 || !e.isPrimary || widget.locked || gesture.current) return;
-    if (e.pointerType === "mouse" && !e.ctrlKey) return;
+    if (e.pointerType !== "mouse" || !e.ctrlKey || e.button !== 0 || widget.locked || gesture.current) return;
     if (e.target.closest("button:not(.destination), input, a, textarea, select, [contenteditable]")) return;
     const handle = e.target.closest("[data-handle]")?.dataset.handle;
-    if (e.pointerType === "touch" && !handle && !e.target.closest(".widget-heading")) return;
     (e.target.closest(".destination") ?? e.currentTarget).setPointerCapture(e.pointerId);
     gesture.current = {
       widget, handle, pointerId: e.pointerId, origin: point(e),
@@ -59,7 +53,7 @@ export function useDragAndResize(board, grid, commit) {
   function move(e) {
     const drag = gesture.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
-    if (drag.grid !== grid) return cancel();
+    if (!e.ctrlKey || drag.grid !== grid) return cancel();
     if (!drag.next && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
     moved.current = true;
     const { widget, handle, origin } = drag;

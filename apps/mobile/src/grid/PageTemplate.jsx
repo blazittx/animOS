@@ -89,8 +89,9 @@ export default function PageTemplate({ page, panels, actions, notify, output }) 
   const [menu, setMenu] = useState(null);
   const [dialog, setDialog] = useState(null);
   const [outline, setOutline] = useState(false);
+  const [ctrl, setCtrl] = useState(false);
   const { preview, start, events, cancel } = useDragAndResize(board, grid, commit);
-  const canDrag = mode === "desktop" && !output;
+  const desktop = mode === "desktop" && !output;
   const widget = menu?.widget;
   const available = ["block"];
   if (page === "home" && !widgets.some(w => w.type === "quick")) available.unshift("quick");
@@ -103,9 +104,10 @@ export default function PageTemplate({ page, panels, actions, notify, output }) 
     main.current.scrollTop = 0;
   }, [page, mode, output]);
   useEffect(() => {
+    const mouse = matchMedia("(pointer: fine)");
     function keydown(e) {
       if (output || dialog || preview || e.target.closest?.("input,textarea,select,[contenteditable],dialog")) return;
-      if (e.key === "Control") document.body.classList.add("layout-mode");
+      if (e.key === "Control" && mouse.matches) setCtrl(true);
       if (e.key === "F2") {
         e.preventDefault();
         setOutline(value => !value);
@@ -117,15 +119,22 @@ export default function PageTemplate({ page, panels, actions, notify, output }) 
       setMenu(null);
       (key === "y" || e.shiftKey ? redo : undo)?.();
     }
-    const reset = () => document.body.classList.remove("layout-mode");
+    const reset = () => {
+      setCtrl(false);
+      cancel();
+    };
     const keyup = e => { if (e.key === "Control") reset(); };
     window.addEventListener("keydown", keydown);
     window.addEventListener("keyup", keyup);
     window.addEventListener("blur", reset);
+    window.addEventListener("resize", reset);
+    mouse.addEventListener("change", reset);
     return () => {
       window.removeEventListener("keydown", keydown);
       window.removeEventListener("keyup", keyup);
       window.removeEventListener("blur", reset);
+      window.removeEventListener("resize", reset);
+      mouse.removeEventListener("change", reset);
     };
   }, [dialog, preview, undo, redo, output]);
 
@@ -157,7 +166,7 @@ export default function PageTemplate({ page, panels, actions, notify, output }) 
     catch { setDialog({ kind: "Copy layout", text }); }
   }
 
-  const edit = widget => setDialog({ kind: "Edit panel", widget });
+  const edit = widget => setDialog({ kind: "Edit panel", widget, canPosition: ctrl && !widget.locked });
   const update = widget => commit({ ...grid, widgets: widgets.map(w => w.id === widget.id ? widget : w) });
   const remove = () => commit({ ...grid, widgets: widgets.filter(w => w !== widget) });
 
@@ -165,19 +174,20 @@ export default function PageTemplate({ page, panels, actions, notify, output }) 
     <main ref={main}>
       <div className={`surface ${pattern}`} onContextMenu={open} onClick={e => {
         if (e.nativeEvent.pointerType !== "touch" || e.target.closest("a,button,label,input,textarea,select")) return;
-        if (canDrag || e.target.closest(".block")) open(e);
+        if (desktop || e.target.closest(".block")) open(e);
       }} style={{
         "--cell": `${cell}px`, "--x": `${x}px`, "--y": `${y}px`,
         "--gap": `${gap}px`, "--radius": `${radius}px`,
       }}>
         <div ref={board} className={`board ${outline ? "outlined" : ""} ${preview ? "moving" : ""}`}
           style={{ width: columns * cell, height: rows * cell }}
-          aria-label={`${mode} grid, ${columns} columns, ${rows} rows`} tabIndex={0} {...(canDrag && events)}>
+          aria-label={`${mode} grid, ${columns} columns, ${rows} rows`} tabIndex={0}
+          onDragStart={e => e.preventDefault()} {...(ctrl && !output && events)}>
           {outline && <small className="bounds">{columns} × {rows}</small>}
           {widgets.map(w => <WidgetItem key={w.id} widget={w} preview={preview} panel={panels[w.type]}
             action={w.type === "brand" ? { onClick: open, title: "Layout options" } : actions[w.type]}
-            onStart={canDrag && !w.locked ? e => start(e, w) : undefined}
-            onEdit={canDrag || w.type === "block" ? () => edit(w) : undefined} />)}
+            onStart={ctrl && !output && !w.locked ? e => start(e, w) : undefined}
+            onEdit={desktop || w.type === "block" ? () => edit(w) : undefined} />)}
         </div>
       </div>
     </main>

@@ -39,13 +39,12 @@
 .widget-copy p { white-space: pre-wrap }
 .widget-copy ol { padding-left: 2rem }
 .widget[data-pinned=true] { border-color: #ffffff73 }
-.widget[data-movable=true] .widget-heading { touch-action: none }
 @media (hover: hover) {
   .board:not(.moving) .widget[data-movable=true]:hover {
     border-color: #ffffffe6; transform: translateY(-2px); box-shadow: 0 4px 12px #ffffff0d;
   }
 }
-.layout-mode .widget[data-movable=true] { cursor: move }
+.widget[data-movable=true] { cursor: move }
 .moving { outline: 1px solid #fff5 }
 .shadow { background: #ffffff0a; outline: 1px solid #fff6 }
 .widget.active { z-index: 2; pointer-events: none }
@@ -55,11 +54,9 @@
   border-radius: inherit; font-size: 1.25rem; font-weight: 500; letter-spacing: .05em;
 }
 .size-label { inset: auto 8px 8px auto; font-size: .85rem; padding: 4px }
-.handle { display: none; position: absolute; touch-action: none }
-.layout-mode .handle { display: block }
-@media (any-pointer: coarse) { .handle { display: block } }
+.handle { position: absolute }
 .handle::after { content: ""; position: absolute; opacity: 0; pointer-events: none }
-.layout-mode .handle:hover::after, .handle:active::after { opacity: .95 }
+.handle:hover::after, .handle:active::after { opacity: .95 }
 .n, .s { left: 12px; right: 12px; height: 22px; cursor: ns-resize }
 .e, .w { top: 12px; bottom: 12px; width: 22px; cursor: ew-resize }
 .n::after, .s::after { inset: 8px 33%; background: white; border-radius: 6px }

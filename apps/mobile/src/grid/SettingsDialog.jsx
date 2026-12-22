@@ -7,7 +7,7 @@ function NumberField({ label, name, value, min = 0, max }) {
   return <label>{label}<input type="number" required name={name} defaultValue={value} min={min} max={max} /></label>;
 }
 
-function WidgetFields({ widget, grid }) {
+function WidgetFields({ widget, grid, canPosition }) {
   const { settings, type, col, row, w, h } = widget;
   const min = MIN_SIZE[type];
   return <>
@@ -25,17 +25,17 @@ function WidgetFields({ widget, grid }) {
         </select></label>
       </>}
     </div>
-    <fieldset className="fields" disabled={widget.locked}>
+    {canPosition && <fieldset className="fields">
       <NumberField label="Column" name="col" value={col + 1} min={1} max={grid.columns} />
       <NumberField label="Row" name="row" value={row + 1} min={1} max={grid.rows} />
       <NumberField label="Width" name="w" value={w} min={min.w} max={grid.columns} />
       <NumberField label="Height" name="h" value={h} min={min.h} max={grid.rows} />
-    </fieldset>
+    </fieldset>}
   </>;
 }
 
 export default function SettingsDialog({ dialog, grid, defaults, commit, update, close }) {
-  const { kind, widget } = dialog;
+  const { kind, widget, canPosition } = dialog;
   const ref = useRef(null);
   const [error, setError] = useState("");
   const output = kind === "Export grid" || kind === "Copy layout";
@@ -51,7 +51,7 @@ export default function SettingsDialog({ dialog, grid, defaults, commit, update,
     const data = Object.fromEntries(new FormData(e.currentTarget));
     if (widget) {
       const { title, text, color, background, align, list } = data;
-      const rect = widget.locked ? {} : { col: data.col - 1, row: data.row - 1, w: +data.w, h: +data.h };
+      const rect = canPosition ? { col: data.col - 1, row: data.row - 1, w: +data.w, h: +data.h } : {};
       const next = { ...widget, ...rect, settings: { ...widget.settings, title, text, color, background, align, list: !!list } };
       if (!canPlace(next, grid)) return setError("This position overlaps a panel or falls outside the grid.");
       update(next);
@@ -71,9 +71,9 @@ export default function SettingsDialog({ dialog, grid, defaults, commit, update,
       <div className="line"><h2 id="dialog-title">{kind}</h2>
         <button type="button" className="icon" aria-label="Close" onClick={close}>×</button>
       </div>
-      {widget && <WidgetFields widget={widget} grid={grid} />}
+      {widget && <WidgetFields widget={widget} grid={grid} canPosition={canPosition} />}
       {kind === "Grid settings" && <>
-        <p>On desktop, drag a heading to move a panel or its edges to resize. With a mouse, hold Ctrl. Drop over another panel to swap.</p>
+        <p>With a mouse, hold Ctrl and drag a panel to move it, or drag an edge to resize. Drop over another panel to swap.</p>
         <div className="fields">
           <NumberField label="Columns" name="columns" value={grid.columns} min={6} max={64} />
           <NumberField label="Rows" name="rows" value={grid.rows} min={4} max={100} />
