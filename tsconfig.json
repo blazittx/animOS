@@ -4,10 +4,11 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
+    "allowJs": true,
     "strict": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "types": ["vite/client"]
   },
-  "include": ["apps", "packages"]
+  "include": ["apps/mobile/src", "apps/mobile/vite.config.ts", "packages"]
 }

@@ -8,10 +8,13 @@
     "packages/*"
   ],
   "scripts": {
+    "test": "node --test apps/mobile/test/grid.test.js",
     "dev": "vite apps/mobile",
     "build": "tsc --noEmit && vite build apps/mobile",
     "preview": "vite preview apps/mobile",
-    "native": "tsc --noEmit && vite build apps/mobile --mode native && npm exec -w @animos/mobile -- cap sync"
+    "native": "tsc --noEmit && vite build apps/mobile --mode native",
+    "android": "npm run native && npm exec -w @animos/mobile -- cap sync android",
+    "ios": "npm run native && npm exec -w @animos/mobile -- cap sync ios"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",

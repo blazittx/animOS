@@ -1,18 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  AudioLines, CirclePlay, Expand, LayoutGrid, Pause, Play, Plus, Repeat, RotateCcw,
-  SkipBack, SkipForward, SlidersHorizontal, X,
+  ArrowLeft, Expand, LayoutGrid, Pause, Play, Plus, Repeat, RotateCcw, Settings2, SkipBack, SkipForward, X,
 } from 'lucide-react'
 import { effects, Player, type Clip, type Settings } from '@animos/engine'
 import { addImport, builtins, defaults, loadImports, openClip, release, removeImport, type Item } from './media'
-import { Adjust, displayDefaults, Favorite, Library, timestamp } from './controls'
+import { Adjust, displayDefaults, DisplaySettings, Favorite, Library, timestamp } from './controls'
+import PageTemplate from './grid/PageTemplate'
 import '@fontsource-variable/jetbrains-mono'
 import './style.css'
 
 const saved = JSON.parse(localStorage.getItem('studio') ?? '{}')
-const tabs = { Player: CirclePlay, Library: LayoutGrid, Adjust: SlidersHorizontal }
-type Page = keyof typeof tabs
+const designId = (path: string) => path.match(/^\/library\/([^/]+)$/)?.[1]
 
 function App({ initial, imports, warning }: { initial: Clip; imports: Item[]; warning: string }) {
   const [items, setItems] = useState([...imports, ...builtins])
@@ -20,9 +19,12 @@ function App({ initial, imports, warning }: { initial: Clip; imports: Item[]; wa
   const [likes, setLikes] = useState<string[]>(() => JSON.parse(localStorage.getItem('likes') ?? '[]'))
   const [presets, setPresets] = useState<Record<string, Settings>>(saved.presets ?? {})
   const [display, setDisplay] = useState<typeof displayDefaults>(saved.display ?? displayDefaults)
-  const [page, setPage] = useState<Page>('Player')
   const [playing, play] = useState(true)
-  const [output, setOutput] = useState(location.pathname === '/display')
+  const [path, setPath] = useState(location.pathname)
+  const output = path === '/display'
+  const editing = designId(path)
+  const page = editing ? 'design' : path === '/library' ? 'library' : path === '/settings' ? 'settings' : 'home'
+  const hasPlayer = page !== 'library'
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(warning)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -34,6 +36,18 @@ function App({ initial, imports, warning }: { initial: Clip; imports: Item[]; wa
   const active = items.find(item => item.id === clip.id)!
   const settings = presets[clip.id] ?? defaults(clip)
 
+  function navigate(next: string, replace = false) {
+    if (replace) history.replaceState(null, '', next)
+    else history.pushState({ from: path }, '', next)
+    setPath(next)
+  }
+
+  function back() {
+    const parent = editing ? '/library' : '/'
+    if (history.state?.from === parent || (output && history.state?.from)) history.back()
+    else navigate(parent, true)
+  }
+
   function update(change: Partial<Settings>) {
     setPresets({ ...presets, [clip.id]: { ...settings, ...change } })
   }
@@ -43,17 +57,18 @@ function App({ initial, imports, warning }: { initial: Clip; imports: Item[]; wa
   }
 
   function start(next: Clip) {
-    if (next === clip) player.current!.seek(0)
+    if (next === clip) player.current?.seek(0)
     setClip(next)
     play(true)
-    setPage('Player')
   }
 
-  async function choose(item: Item) {
+  async function choose(item: Item, edit = false) {
     if (busy) return
     setBusy(true)
     try {
       start(item === active ? clip : await openClip(item))
+      if (edit) navigate(`/library/${item.id}`)
+      else canvas.current?.closest('article')!.scrollIntoView({ block: 'nearest' })
     } catch {
       setError(`Could not play ${item.name}.`)
     } finally {
@@ -72,6 +87,7 @@ function App({ initial, imports, warning }: { initial: Clip; imports: Item[]; wa
       const { clip, entry } = await addImport(source)
       setItems(current => [entry, ...current])
       start(clip)
+      navigate(`/library/${clip.id}`)
     } catch (e) {
       setError(e instanceof Error && e.message.includes('storage') ? e.message : 'Could not import this file. Try a GIF, H.264 MP4 or WebM.')
     } finally {
@@ -88,6 +104,7 @@ function App({ initial, imports, warning }: { initial: Clip; imports: Item[]; wa
       delete next[clip.id]
       setPresets(next)
       start(effects[0])
+      navigate('/library', true)
     } catch {
       setError('Could not remove this file.')
     }
@@ -95,11 +112,32 @@ function App({ initial, imports, warning }: { initial: Clip; imports: Item[]; wa
   }
 
   function expand() {
-    history.pushState(null, '', output ? '/' : '/display')
-    setOutput(!output)
+    if (output) back()
+    else navigate('/display')
   }
 
   useEffect(() => {
+    const route = () => setPath(location.pathname)
+    window.addEventListener('popstate', route)
+    return () => window.removeEventListener('popstate', route)
+  }, [])
+
+  // Browser history can reopen a different design than the one playing on Home.
+  useEffect(() => {
+    if (!editing || clip.id === editing) return
+    const item = items.find(item => item.id === editing)
+    if (!item) return navigate('/library', true)
+    let cancelled = false
+    openClip(item).then(next => cancelled ? release(next) : start(next)).catch(() => {
+      if (cancelled) return
+      setError(`Could not play ${item.name}.`)
+      navigate('/library', true)
+    })
+    return () => { cancelled = true }
+  }, [editing, items, clip.id])
+
+  useLayoutEffect(() => {
+    if (!hasPlayer) return
     player.current = new Player(canvas.current!, (time, _, running) => {
       const slider = position.current!
       slider.value = String(time)
@@ -107,18 +145,16 @@ function App({ initial, imports, warning }: { initial: Clip; imports: Item[]; wa
       elapsed.current!.textContent = timestamp(time, Number(slider.max))
       if (!running) play(false)
     })
-    const route = () => setOutput(location.pathname === '/display')
-    window.addEventListener('popstate', route)
     return () => {
       player.current!.dispose()
-      window.removeEventListener('popstate', route)
+      player.current = null
     }
-  }, [])
+  }, [hasPlayer])
 
   useEffect(() => () => release(clip), [clip])
-  useEffect(() => {
-    player.current!.update(clip, settings, playing, display.size)
-  }, [clip, presets, playing, display.size])
+  useLayoutEffect(() => {
+    player.current?.update(clip, settings, playing, display.size)
+  }, [hasPlayer, clip, presets, playing, display.size])
 
   useEffect(() => {
     localStorage.setItem('studio', JSON.stringify({ id: clip.id, presets, display }))
@@ -127,15 +163,16 @@ function App({ initial, imports, warning }: { initial: Clip; imports: Item[]; wa
 
   useEffect(() => {
     function key(event: KeyboardEvent) {
-      if (event.ctrlKey || event.metaKey || event.altKey || confirm.current!.open) return
-      if (event.key === 'Escape') output ? expand() : setPage('Player')
-      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return
+      if (event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open],.context-menu')) return
+      if (event.key === 'Escape' && path !== '/') back()
+      if (!hasPlayer) return
+      if (event.target instanceof Element && event.target.closest('input,select,textarea')) return
       if (event.code === 'Space' && !(event.target instanceof HTMLButtonElement)) {
         event.preventDefault()
         play(!playing)
       }
-      if (event.key === 'ArrowLeft') step(-1)
-      if (event.key === 'ArrowRight') step(1)
+      if (page === 'home' && event.key === 'ArrowLeft') step(-1)
+      if (page === 'home' && event.key === 'ArrowRight') step(1)
       if (event.code === 'KeyF') expand()
     }
     window.addEventListener('keydown', key)
@@ -143,71 +180,64 @@ function App({ initial, imports, warning }: { initial: Clip; imports: Item[]; wa
   })
 
   const Playback = playing ? Pause : Play
-  return <div className={output ? 'output' : 'app'} data-page={page}>
-    <header>
-      <h1><img src="/mark.svg" alt="" />animOS</h1>
-      <input ref={file} type="file" accept="video/*,image/gif,.gif" hidden onChange={e => {
-        const source = e.target.files?.[0]
-        e.target.value = ''
-        if (source) void importFile(source)
-      }} />
-      <button className="primary" disabled={busy} aria-label="Import video or GIF" onClick={() => file.current!.click()}>
-        <Plus />{busy ? 'Loading…' : 'Import'}
+  const actions = {
+    importLink: { disabled: busy, 'aria-label': 'Import video or GIF', onClick: () => file.current!.click() },
+    backLink: { 'aria-label': editing ? 'Back to library' : 'Back to home', onClick: back },
+    doneLink: { onClick: () => navigate('/', true) },
+    libraryLink: { onClick: () => navigate('/library') },
+    settingsLink: { onClick: () => navigate('/settings') },
+    quick: <small>{items.length} clips</small>,
+    animation: <button className="text" onClick={() => update(defaults(clip))}><RotateCcw /> Reset</button>,
+    display: <>
+      <button className="text" onClick={() => setDisplay(displayDefaults)}><RotateCcw /> Reset</button>
+      <button className="icon" aria-label="Display mode" onClick={expand}><Expand /></button>
+    </>,
+  }
+  const panels = {
+    brand: <img src="/mark.svg" alt="" />,
+    importLink: <Plus />,
+    backLink: <ArrowLeft />,
+    player: <>
+      <button className="dial" aria-label={output ? 'Exit display mode' : 'Toggle playback'}
+        onClick={() => output ? expand() : play(!playing)}>
+        <canvas ref={canvas} aria-label={`${clip.name} preview`} style={{ filter: `brightness(${display.brightness}%)` }} />
       </button>
-    </header>
-    <main>
-      <section className="widget player">
-        <div className="line">
-          <h2><AudioLines />{playing ? 'Now playing' : 'Paused'}</h2>
-          <button className="icon" aria-label="Display mode" onClick={expand}><Expand /></button>
-        </div>
-        <button className="dial" aria-label={output ? 'Exit display mode' : 'Toggle playback'}
-          onClick={() => output ? expand() : play(!playing)}>
-          <canvas ref={canvas} aria-label={`${clip.name} preview`} style={{ filter: `brightness(${display.brightness}%)` }} />
-        </button>
-        <div className="line title">
-          <div><strong>{clip.name}</strong><small>{active.kind} · {settings.speed}×</small></div>
-          <Favorite item={active} liked={likes.includes(clip.id)} toggle={() => toggle(clip.id)} />
-        </div>
-        <div className="timeline">
-          <time ref={elapsed}>00:00</time>
-          <input ref={position} type="range" aria-label="Playback position" min="0" max={clip.duration} step="any"
-            defaultValue="0" onInput={e => player.current!.seek(e.currentTarget.valueAsNumber)} />
-          <time>{timestamp(clip.duration)}</time>
-        </div>
-        <div className="transport">
-          <button className="icon" aria-label="Restart" onClick={() => player.current!.seek(0)}><RotateCcw /></button>
-          <button className="icon" aria-label="Previous animation" onClick={() => step(-1)}><SkipBack fill="currentColor" /></button>
-          <button className="play" aria-label={playing ? 'Pause' : 'Play'} onClick={() => play(!playing)}><Playback fill="currentColor" /></button>
-          <button className="icon" aria-label="Next animation" onClick={() => step(1)}><SkipForward fill="currentColor" /></button>
-          <button className="icon" aria-label="Loop" aria-pressed={settings.loop} onClick={() => update({ loop: !settings.loop })}><Repeat /></button>
-        </div>
-      </section>
-      <section className="widget quick">
-        <div className="line"><h2>Quick switch</h2><small>{items.length} clips</small></div>
-        <div className="strip">
-          {items.map(item => <button key={item.id} aria-label={item.name} aria-pressed={item === active} onClick={() => choose(item)}>
-            <img src={item.poster} alt="" />
-          </button>)}
-        </div>
-      </section>
-      <section className="widget tools">
-        <div className="tool-head">
-          <h2>{page}</h2>
-          {(['Library', 'Adjust'] as const).map(label => <button key={label} aria-pressed={label === 'Adjust' ? page === label : page !== 'Adjust'}
-            onClick={() => setPage(label)}>{label}</button>)}
-        </div>
-        {page === 'Adjust' ? <Adjust clip={clip} settings={settings} update={update} display={display}
-          setDisplay={setDisplay} remove={() => confirm.current!.showModal()} /> :
-          <Library items={items} active={active} choose={choose} likes={likes} toggle={toggle} />}
-      </section>
-    </main>
-    <nav aria-label="Main">
-      {(Object.keys(tabs) as Page[]).map(label => {
-        const Icon = tabs[label]
-        return <button key={label} aria-current={page === label ? 'page' : undefined} onClick={() => setPage(label)}><Icon />{label}</button>
-      })}
-    </nav>
+      <div className="line title">
+        <div className="widget-heading"><strong>{clip.name}</strong><small>{active.kind} · {settings.speed}×</small></div>
+        <Favorite item={active} liked={likes.includes(clip.id)} toggle={() => toggle(clip.id)} />
+      </div>
+      <div className="timeline">
+        <time ref={elapsed}>00:00</time>
+        <input ref={position} type="range" aria-label="Playback position" min="0" max={clip.duration} step="any"
+          defaultValue="0" onInput={e => player.current!.seek(e.currentTarget.valueAsNumber)} />
+        <time>{timestamp(clip.duration)}</time>
+      </div>
+      <div className="transport">
+        <button className="icon" aria-label="Restart" onClick={() => player.current!.seek(0)}><RotateCcw /></button>
+        {page === 'home' && <button className="icon" aria-label="Previous animation" onClick={() => step(-1)}><SkipBack fill="currentColor" /></button>}
+        <button className="play" aria-label={playing ? 'Pause' : 'Play'} onClick={() => play(!playing)}><Playback fill="currentColor" /></button>
+        {page === 'home' && <button className="icon" aria-label="Next animation" onClick={() => step(1)}><SkipForward fill="currentColor" /></button>}
+        <button className="icon" aria-label="Loop" aria-pressed={settings.loop} onClick={() => update({ loop: !settings.loop })}><Repeat /></button>
+      </div>
+    </>,
+    quick: <div className="strip">
+      {items.map(item => <button key={item.id} aria-label={item.name} aria-pressed={item === active} onClick={() => choose(item)}>
+        <img src={item.poster} alt="" />
+      </button>)}
+    </div>,
+    libraryLink: <LayoutGrid />,
+    settingsLink: <Settings2 />,
+    animation: <Adjust clip={clip} settings={settings} update={update} remove={() => confirm.current!.showModal()} />,
+    display: <DisplaySettings display={display} setDisplay={setDisplay} />,
+    library: <Library items={items} active={active} choose={item => choose(item, true)} likes={likes} toggle={toggle} />,
+  }
+  return <div className={output ? 'output' : 'app'} data-page={page}>
+    <input ref={file} type="file" accept="video/*,image/gif,.gif" hidden onChange={e => {
+      const source = e.target.files?.[0]
+      e.target.value = ''
+      if (source) void importFile(source)
+    }} />
+    <PageTemplate page={page} panels={panels} actions={actions} output={output} notify={setError} />
     <dialog ref={confirm} aria-label="Remove animation">
       <h2>Remove animation?</h2>
       <p>This removes {clip.name} from animOS. The original file stays on your device.</p>
@@ -226,7 +256,8 @@ async function launch() {
     warning = 'Saved imports are unavailable. Check storage permissions.'
     return []
   })
-  const last = [...imports, ...builtins].find(item => item.id === saved.id) ?? builtins[0]
+  const id = designId(location.pathname) ?? saved.id
+  const last = [...imports, ...builtins].find(item => item.id === id) ?? builtins[0]
   const initial = await openClip(last).catch(() => {
     warning = `Could not reopen ${last.name}.`
     return effects[0]

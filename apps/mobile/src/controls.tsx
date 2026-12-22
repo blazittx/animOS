@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Check, Heart, RotateCcw, Trash2 } from 'lucide-react'
+import { Check, Heart, Trash2 } from 'lucide-react'
 import type { Clip, Settings } from '@animos/engine'
-import { defaults, type Item } from './media'
+import type { Item } from './media'
 
 export function timestamp(seconds: number, duration = seconds) {
   if (duration < 1) return `${seconds.toFixed(2)}s`
@@ -57,20 +57,14 @@ const colors = ['#00d9ff', '#507aff', '#a469ff', '#ff459f', '#ff7633', '#ffcf42'
 export const displayDefaults = { size: 480, brightness: 100 }
 type Display = typeof displayDefaults
 
-export function Adjust({ clip, settings, update, display, setDisplay, remove }: {
+export function Adjust({ clip, settings, update, remove }: {
   clip: Clip
   settings: Settings
   update: (change: Partial<Settings>) => void
-  display: Display
-  setDisplay: (display: Display) => void
   remove: () => void
 }) {
   const { color, speed, intensity, gifScale } = settings
   return <div className="adjustments">
-    <div className="line">
-      <h2>Animation</h2>
-      <button className="text" onClick={() => update(defaults(clip))}><RotateCcw /> Reset</button>
-    </div>
     {'gif' in clip && <>
       <Slider label="GIF size" value={Math.round(gifScale * 100)} min={1} max={250} change={v => update({ gifScale: v / 100 })} />
       <div className="filters">
@@ -88,13 +82,17 @@ export function Adjust({ clip, settings, update, display, setDisplay, remove }: 
       <Slider label="Intensity" value={Math.round(intensity * 100)} max={200} change={v => update({ intensity: v / 100 })} />
     </>}
     <Slider label="Speed" value={speed} unit="×" min={0.25} max={2} step={0.05} change={speed => update({ speed })} />
-    <h2>Display</h2>
+    {'draw' in clip || <button className="danger" onClick={remove}><Trash2 /> Remove from library</button>}
+  </div>
+}
+
+export function DisplaySettings({ display, setDisplay }: { display: Display; setDisplay: (display: Display) => void }) {
+  return <div className="adjustments">
     <Slider label="Brightness" value={display.brightness} change={brightness => setDisplay({ ...display, brightness })} />
     <label className="line">Resolution
       <select value={display.size} onChange={e => setDisplay({ ...display, size: Number(e.target.value) })}>
         {[240, 480, 720, 1080].map(n => <option key={n} value={n}>{n} × {n}</option>)}
       </select>
     </label>
-    {'draw' in clip || <button className="danger" onClick={remove}><Trash2 /> Remove from library</button>}
   </div>
 }

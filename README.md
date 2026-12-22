@@ -1,28 +1,47 @@
 # animOS
 
-Web simulator for a circular animation display. Run `npm ci` and `npm run dev`
-from the repository root with a current Node.js LTS release.
+Mobile animation player for a circular display, packaged with Capacitor for
+Android and iOS and as an installable web app. Use Node.js 24+ and run
+`npm ci` and `npm run dev` from the repository root.
 
-- `/` — studio, library, playback controls and display settings.
-- `/display` — circular output on black using the same player. Press Escape
-  or tap the display and use the close button to return.
-- Space toggles playback, Left/Right change clips, F toggles fullscreen.
+- Home contains **animOS**, **Import**, the player, **Quick switch** for immediate
+  playback, and separate **Library** and **Settings** buttons. All are grid panels.
+- Pick an animation in **Library** to open its design editor. Changes save
+  automatically for that clip. **Done** returns Home with the design playing.
+  **Settings** controls brightness and resolution across all designs.
+- Tap **Import** to add and edit a GIF or muted video. The app keeps files in IndexedDB
+  and saves favorites, adjustments and the last selection locally. Clearing app
+  data removes these copies. No media is uploaded or sent to hardware.
+- In **Design settings**, use **GIF size** to zoom,
+  **Fit inside** to see every corner, or **Fill** to cover the circle.
+- Tap expand in **Settings → Display settings** for circular output on black (`/display`). Tap the circle
+  to exit. Keyboard: Space plays/pauses, arrows change clips, F toggles output.
 
-Built-in settings and favorites stay in this browser. Imported videos and GIFs
-fill the circle by default and are available until reload. Videos are muted.
-For GIFs, use **Inspector → GIF size** to zoom, **Fit inside** to show the entire
-frame, or **Fill** to restore the default crop. Each GIF keeps its own size.
-GIFs use the studio's loop setting and support seeking and speed changes.
-No upload service or hardware connection is required. FPS measures browser render callbacks;
-brightness simulates dimming rather than controlling a physical backlight.
+## Layout
+
+The Finance page template lives in `apps/mobile/src/grid`. The 8-column phone
+board and 34-column desktop board save their layouts separately for each page.
+
+- Touch: drag a heading (the clip name for the player) to move, or an edge or corner to resize. Tap a panel
+  heading for its menu. With a mouse, hold Ctrl while dragging and right-click
+  for the menu. Drop over a compatible panel to swap positions.
+- Pin preserves a panel's position during auto-sort. Lock prevents dragging,
+  resizing and swapping. Drag any navigation button to reposition it.
+- Tap **animOS** to open the menu for board settings, adding/restoring panels, notes, auto-sort,
+  undo/redo, export/import and reset. Ctrl+Z/Y also undo/redo. F2 outlines the board.
+  Exports contain layout data only, not media.
 
 ## Development
 
 `packages/engine` contains the framework-independent Canvas 2D player. To add an
 effect, register a draw function in `packages/engine/src/effects.ts`. Coordinates
 are centered on a 480-unit square, and phase runs from 0 to 2π per loop.
-`apps/simulator` contains the React studio and display route.
 
-`npm run build` type-checks the workspaces and produces `apps/simulator/dist`.
-Use `npm run preview` to test the bundle locally. A static server must fall
-back to `index.html` for `/display`.
+- `npm test` runs the grid tests.
+- `npm run build` produces `apps/mobile/dist`. Use `npm run preview` locally.
+  Serve over HTTPS with an `index.html` fallback for `/library`, `/library/:id`,
+  `/settings` and `/display` to support deep links and offline installation.
+- `npm run android` builds the embedded web bundle and syncs it to
+  `apps/mobile/android`. Open that folder in Android Studio to run or sign it.
+- On macOS, run `npm run ios` to sync Swift packages and the embedded bundle,
+  then open `apps/mobile/ios/App/App.xcodeproj` in Xcode and select a signing team.
