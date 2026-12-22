@@ -39,13 +39,13 @@
 .widget-copy p { white-space: pre-wrap }
 .widget-copy ol { padding-left: 2rem }
 .widget[data-pinned=true] { border-color: #ffffff73 }
-.widget[data-locked=false] .widget-heading { touch-action: none }
+.widget[data-movable=true] .widget-heading { touch-action: none }
 @media (hover: hover) {
-  .board:not(.moving) .widget[data-locked=false]:hover {
+  .board:not(.moving) .widget[data-movable=true]:hover {
     border-color: #ffffffe6; transform: translateY(-2px); box-shadow: 0 4px 12px #ffffff0d;
   }
 }
-.layout-mode .widget[data-locked=false] { cursor: move }
+.layout-mode .widget[data-movable=true] { cursor: move }
 .moving { outline: 1px solid #fff5 }
 .shadow { background: #ffffff0a; outline: 1px solid #fff6 }
 .widget.active { z-index: 2; pointer-events: none }

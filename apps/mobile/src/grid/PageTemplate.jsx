@@ -28,8 +28,8 @@ function WidgetItem({ widget, preview, onStart, onEdit, panel, action }) {
     {!preview && type !== "player" && <div className="placement grid-mask" style={placement(widget)} />}
     {dragging && !preview.target && <div className="placement shadow" style={placement(preview.next)} />}
     <article className={`placement widget ${active ? "active" : ""} ${target ? "swap" : ""}`}
-      style={style} data-widget-id={id} data-type={type} data-locked={locked} data-pinned={pinned} tabIndex={0}
-      onPointerDown={onStart} onDoubleClick={e => { if (!e.target.closest("button,input,select,textarea,a,label")) onEdit(); }}>
+      style={style} data-widget-id={id} data-type={type} data-movable={!!onStart} data-pinned={pinned} tabIndex={0}
+      onPointerDown={onStart} onDoubleClick={e => { if (!e.target.closest("button,input,select,textarea,a,label")) onEdit?.(); }}>
       {link ? <button className="destination widget-heading" {...action}
         style={{ color: settings.color, textAlign: settings.align }}>
         {action.disabled ? "Loading…" : <>{panel}{settings.title ?? names[type]}</>}
@@ -46,7 +46,7 @@ function WidgetItem({ widget, preview, onStart, onEdit, panel, action }) {
             : <p>{settings.text ?? "Tap or double-click to edit your notes."}</p>}
         </div> : panel}
       </div>}
-      {!locked && ["n", "s", "e", "w", "nw", "ne", "sw", "se"].map(dir =>
+      {onStart && ["n", "s", "e", "w", "nw", "ne", "sw", "se"].map(dir =>
         <div key={dir} data-handle={dir} className={`handle ${dir}`} />)}
       {target && <span className="swap-label">SWAP</span>}
       {active && preview.handle && <span className="size-label">{rect.w} × {rect.h}</span>}
@@ -90,6 +90,7 @@ export default function PageTemplate({ page, panels, actions, notify, output }) 
   const [dialog, setDialog] = useState(null);
   const [outline, setOutline] = useState(false);
   const { preview, start, events, cancel } = useDragAndResize(board, grid, commit);
+  const canDrag = mode === "desktop" && !output;
   const widget = menu?.widget;
   const available = ["block"];
   if (page === "home" && !widgets.some(w => w.type === "quick")) available.unshift("quick");
@@ -163,18 +164,20 @@ export default function PageTemplate({ page, panels, actions, notify, output }) 
   return <>
     <main ref={main}>
       <div className={`surface ${pattern}`} onContextMenu={open} onClick={e => {
-        if (e.nativeEvent.pointerType === "touch" && !e.target.closest("a,button,label,input,textarea,select")) open(e);
+        if (e.nativeEvent.pointerType !== "touch" || e.target.closest("a,button,label,input,textarea,select")) return;
+        if (canDrag || e.target.closest(".block")) open(e);
       }} style={{
         "--cell": `${cell}px`, "--x": `${x}px`, "--y": `${y}px`,
         "--gap": `${gap}px`, "--radius": `${radius}px`,
       }}>
         <div ref={board} className={`board ${outline ? "outlined" : ""} ${preview ? "moving" : ""}`}
           style={{ width: columns * cell, height: rows * cell }}
-          aria-label={`${mode} grid, ${columns} columns, ${rows} rows`} tabIndex={0} {...events}>
+          aria-label={`${mode} grid, ${columns} columns, ${rows} rows`} tabIndex={0} {...(canDrag && events)}>
           {outline && <small className="bounds">{columns} × {rows}</small>}
           {widgets.map(w => <WidgetItem key={w.id} widget={w} preview={preview} panel={panels[w.type]}
             action={w.type === "brand" ? { onClick: open, title: "Layout options" } : actions[w.type]}
-            onStart={e => !output && start(e, w)} onEdit={() => edit(w)} />)}
+            onStart={canDrag && !w.locked ? e => start(e, w) : undefined}
+            onEdit={canDrag || w.type === "block" ? () => edit(w) : undefined} />)}
         </div>
       </div>
     </main>

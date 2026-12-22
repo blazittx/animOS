@@ -73,7 +73,7 @@ export default function SettingsDialog({ dialog, grid, defaults, commit, update,
       </div>
       {widget && <WidgetFields widget={widget} grid={grid} />}
       {kind === "Grid settings" && <>
-        <p>Drag a heading to move a panel or its edges to resize. With a mouse, hold Ctrl. Drop over another panel to swap.</p>
+        <p>On desktop, drag a heading to move a panel or its edges to resize. With a mouse, hold Ctrl. Drop over another panel to swap.</p>
         <div className="fields">
           <NumberField label="Columns" name="columns" value={grid.columns} min={6} max={64} />
           <NumberField label="Rows" name="rows" value={grid.rows} min={4} max={100} />

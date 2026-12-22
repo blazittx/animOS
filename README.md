@@ -22,11 +22,11 @@ Android and iOS and as an installable web app. Use Node.js 24+ and run
 The Finance page template lives in `apps/mobile/src/grid`. The 8-column phone
 board and 34-column desktop board save their layouts separately for each page.
 
-- Touch: drag a heading (the clip name for the player) to move, or an edge or corner to resize. Tap a panel
-  heading for its menu. With a mouse, hold Ctrl while dragging and right-click
-  for the menu. Drop over a compatible panel to swap positions.
+- Mobile: taps and swipes operate controls and scroll without moving, swapping or resizing panels.
+- Desktop: drag a heading (the clip name for the player) to move, or an edge or corner to resize.
+  With a mouse, hold Ctrl while dragging and right-click for the menu. Drop over a compatible panel to swap positions.
 - Pin preserves a panel's position during auto-sort. Lock prevents dragging,
-  resizing and swapping. Drag any navigation button to reposition it.
+  resizing and swapping.
 - Tap **animOS** to open the menu for board settings, adding/restoring panels, notes, auto-sort,
   undo/redo, export/import and reset. Ctrl+Z/Y also undo/redo. F2 outlines the board.
   Exports contain layout data only, not media.
