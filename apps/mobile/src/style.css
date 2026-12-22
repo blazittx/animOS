@@ -1,4 +1,5 @@
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent }
+html, body { height: 100%; overflow: hidden; overscroll-behavior-y: none }
 :root {
   color-scheme: dark;
   --canvas: #0a0a0a;
@@ -32,7 +33,7 @@ strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space:
   height: 100vh; height: 100dvh; display: flex; flex-direction: column;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-main { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: auto; scrollbar-width: none; overscroll-behavior: contain }
+main { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: clip }
 .app .widget[data-type=player] {
   --cap: calc((var(--w) * var(--cell) - var(--gap)) / 2);
   border-radius: var(--cap) var(--cap) var(--radius) var(--radius);
@@ -65,7 +66,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; background: #ff
 .play { border-radius: 50%; width: 54px; height: 54px }
 .play svg { width: 23px; height: 23px }
 .quick { padding-block: 6px; gap: 4px; justify-content: safe center }
-.strip { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none }
+.strip { display: flex; gap: 12px; overflow: auto hidden; scrollbar-width: none }
 .strip button { width: clamp(42px, 100cqh - 52px, 80px); aspect-ratio: 1; padding: 3px; flex: none; border-color: transparent; border-radius: 50%; touch-action: pan-x }
 .strip [aria-pressed=true] { border-color: white }
 .strip img, .tile img { display: block; width: 100%; border-radius: 50% }
@@ -121,23 +122,38 @@ dialog .danger { margin: 0 }
 @container (width < 93px) {
   .widget .destination :is(svg, img) { display: none }
 }
+@container (width < 76px) {
+  .widget .destination { font-size: 10px; padding: 0 }
+}
 @container (height < 350px) {
   .animation, .display { padding-block: 10px }
   .player { padding-block: 10px 6px }
   .title, .timeline { margin-block: 0 }
   .dial { width: min(100%, max(90px, 100cqh - 154px)) }
 }
+@container (height < 244px) {
+  .player { padding: 4px 10px }
+  .dial { width: min(100%, max(52px, 100cqh - 122px)) }
+  .title small, .timeline time { display: none }
+  .title strong { font-size: 15px }
+  .title .icon { height: 32px; min-height: 32px }
+  .timeline input { height: 26px; padding-block: 11px }
+}
 @container (height < 94px) {
   .quick { padding-block: 2px; gap: 1px }
   .quick .widget-heading { line-height: 20px }
   .strip button { width: max(36px, 100cqh - 26px); min-height: 0 }
+}
+@container (height < 62px) {
+  .quick .panel-head { display: none }
+  .strip button { width: calc(100cqh - 4px) }
 }
 @media (hover: hover) {
   button:hover { border-color: #ddd }
   .icon:hover, .text:hover { color: white; background-color: #ffffff10 }
 }
 .output > :not(main), .output .widget:not([data-type=player]), .output .player > :not(.dial), .output .dial::before, .output .handle { display: none }
-.output main { height: 100dvh; overflow: hidden }
+.output main { height: 100dvh }
 .output .board .widget[data-type=player] { position: fixed; inset: 0; width: 100%; height: 100dvh; border: 0; transform: none; z-index: 5 }
 .output .player { padding: 0; background: black }
 .output .dial { width: 100vmin; margin: auto; box-shadow: none }

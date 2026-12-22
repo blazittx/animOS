@@ -26,9 +26,13 @@ test("phone grids fit the space between the status bar and home indicator", () =
     assert.ok(x >= 0 && x + cell * mobile.columns <= width);
     assert.ok(y >= 0 && y + cell * mobile.rows <= available + 0.001);
   }
-  const short = gridMetrics(667, 320, mobile, true);
-  assert.equal(short.y, 0);
-  assert.equal(short.cell, 30);
+});
+
+test("short viewports fit the full grid without page scrolling", () => {
+  for (const [width, height, grid] of [[667, 320, mobile], [844, 390, desktop], [1440, 720, desktop]]) {
+    const { cell, y } = gridMetrics(width, height, grid, grid === mobile);
+    assert.ok(Math.abs(y + grid.rows * cell - height) < 0.001);
+  }
 });
 
 test("every page fits and round-trips independently on phone and desktop", () => {

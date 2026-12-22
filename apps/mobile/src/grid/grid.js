@@ -5,10 +5,7 @@ export const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
 export const rectOf = ({ col, row, w, h }) => ({ col, row, w, h });
 
 export function gridMetrics(width, height, { columns, rows }, mobile) {
-  // The scroller already excludes the safe areas. Scroll very short screens
-  // instead of shrinking the two-row buttons below a usable size.
-  const size = mobile ? clamp(height / rows, 30, GRID_SIZE) : GRID_SIZE;
-  const cell = Math.min(size, width / columns);
+  const cell = Math.min(GRID_SIZE, width / columns, height / rows);
   const freeWidth = Math.max(0, width - columns * cell);
   const freeHeight = Math.max(0, height - rows * cell);
   if (mobile) return { cell, x: freeWidth / 2, y: freeHeight / 2 };

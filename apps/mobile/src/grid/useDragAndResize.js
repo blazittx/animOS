@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { canSwap, clamp, gridPoint, moveWidget, resizeWidget, swapWidgets } from "./grid.js";
 
-const edgeSpeed = (p, low, high) =>
-  clamp(Math.min(0, p - low - 32) + Math.max(0, p - high + 32), -16, 16);
-
 export function useDragAndResize(board, grid, commit) {
   const gesture = useRef(null);
   const moved = useRef(false);
@@ -11,7 +8,6 @@ export function useDragAndResize(board, grid, commit) {
 
   function cancel() {
     clearTimeout(gesture.current?.timer);
-    cancelAnimationFrame(gesture.current?.frame);
     gesture.current = null;
     setPreview(null);
   }
@@ -22,7 +18,6 @@ export function useDragAndResize(board, grid, commit) {
     return () => {
       window.removeEventListener("keydown", escape);
       clearTimeout(gesture.current?.timer);
-      cancelAnimationFrame(gesture.current?.frame);
     };
   }, [grid]);
 
@@ -60,19 +55,6 @@ export function useDragAndResize(board, grid, commit) {
     const { col, row } = point(e);
     const dx = Math.round(col - origin.col);
     const dy = Math.round(row - origin.row);
-    // A captured pointer can remain still at the edge of a long mobile grid.
-    cancelAnimationFrame(drag.frame);
-    const scroller = board.current.closest("main");
-    const { left, right, top, bottom } = scroller.getBoundingClientRect();
-    const sx = edgeSpeed(e.clientX, left, right);
-    const sy = edgeSpeed(e.clientY, top, bottom);
-    if (sx || sy) {
-      drag.frame = requestAnimationFrame(() => {
-        const { scrollLeft, scrollTop } = scroller;
-        scroller.scrollBy(sx, sy);
-        if (scrollLeft !== scroller.scrollLeft || scrollTop !== scroller.scrollTop) move(e);
-      });
-    }
     const target = !handle && grid.widgets.find(w => canSwap(widget, w) &&
       col >= w.col && col < w.col + w.w && row >= w.row && row < w.row + w.h);
     if (drag.target !== target) {

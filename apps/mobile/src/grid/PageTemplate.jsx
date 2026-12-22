@@ -101,7 +101,6 @@ export default function PageTemplate({ page, panels, actions, notify, output }) 
     setDialog(null);
     setMenu(null);
     cancel();
-    main.current.scrollTop = 0;
   }, [page, mode, output]);
   useEffect(() => {
     const mouse = matchMedia("(pointer: fine)");
@@ -151,7 +150,6 @@ export default function PageTemplate({ page, panels, actions, notify, output }) 
     const next = addWidget(grid, type, menu.point, source);
     if (!next) return notify("Not enough room. Resize a panel or increase the grid size.");
     commit({ ...grid, widgets: [...widgets, next] });
-    requestAnimationFrame(() => board.current?.querySelector(".widget:last-of-type")?.scrollIntoView({ block: "nearest" }));
   }
 
   function sort() {
@@ -177,7 +175,7 @@ export default function PageTemplate({ page, panels, actions, notify, output }) 
         if (desktop || e.target.closest(".block")) open(e);
       }} style={{
         "--cell": `${cell}px`, "--x": `${x}px`, "--y": `${y}px`,
-        "--gap": `${mode === "mobile" ? clamp(2 * cell - 44, 0, gap) : gap}px`, "--radius": `${radius}px`,
+        "--gap": `${Math.min(gap, Math.max(4, 2 * cell - 44))}px`, "--radius": `${radius}px`,
       }}>
         <div ref={board} className={`board ${outline ? "outlined" : ""} ${preview ? "moving" : ""}`}
           style={{ width: columns * cell, height: rows * cell }}

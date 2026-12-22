@@ -68,7 +68,6 @@ function App({ initial, imports, warning }: { initial: Clip; imports: Item[]; wa
     try {
       start(item === active ? clip : await openClip(item))
       if (edit) navigate(`/library/${item.id}`)
-      else canvas.current?.closest('article')!.scrollIntoView({ block: 'nearest' })
     } catch {
       setError(`Could not play ${item.name}.`)
     } finally {
