@@ -1,0 +1,23 @@
+{
+  "name": "animos",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "vite apps/mobile",
+    "build": "tsc --noEmit && vite build apps/mobile",
+    "preview": "vite preview apps/mobile",
+    "native": "tsc --noEmit && vite build apps/mobile --mode native && npm exec -w @animos/mobile -- cap sync"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

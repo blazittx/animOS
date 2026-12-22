@@ -1,0 +1,6 @@
+{
+  "appId": "app.animos.mobile",
+  "appName": "animOS",
+  "webDir": "dist-native",
+  "backgroundColor": "#0a0a0a"
+}

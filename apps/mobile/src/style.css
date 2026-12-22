@@ -1,0 +1,162 @@
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent }
+:root {
+  color-scheme: dark;
+  --canvas: #0a0a0a;
+  --muted: #aaa;
+  --line: #333;
+  --gap: clamp(12px, 3.5vw, 24px);
+  font: 14px/1.45 'JetBrains Mono Variable', monospace;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, #ffffff21 1px, transparent 1px),
+              linear-gradient(#ffffff21 1px, transparent 1px);
+  background-size: 45px 45px;
+  mask-image: linear-gradient(-20deg, transparent 25%, white);
+}
+button, input, select { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation }
+button, select {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  border: 1px solid #666; border-radius: 4px; background: none; min-height: 40px;
+  padding: 0 12px; font-size: 13px; white-space: nowrap;
+}
+button:active { opacity: .7 }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid white; outline-offset: 2px }
+button:disabled { opacity: .55 }
+svg { width: 20px; height: 20px; flex: none; stroke-width: 1.7 }
+small, time, p { font-size: 12px; color: var(--muted) }
+h1, h2 { display: flex; align-items: center; gap: 9px }
+h1 { font-size: 24px; letter-spacing: -.06em }
+h1 img { width: 43px; margin: 0 -5px 0 -6px; border-radius: 50% }
+h2 { text-transform: uppercase; font-size: 14px; font-weight: 600; letter-spacing: .02em }
+strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500 }
+.primary, .filters [aria-pressed=true], .play { color: #101010; background: white; border-color: white; font-weight: 600 }
+.primary { min-height: 38px; padding-inline: 14px }
+.icon, .text, nav button, .dial, .tool-head button { border: 0; padding: 0 }
+.icon { flex: none; width: 44px; height: 44px }
+.icon[aria-pressed=false] { color: #888 }
+.icon[aria-pressed=true] { color: white }
+.line, header, .timeline, .transport, .slider span, .palette { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+.app {
+  max-width: 600px; margin: auto; height: 100dvh; display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) max(var(--gap), env(safe-area-inset-right)) 0 max(var(--gap), env(safe-area-inset-left));
+}
+header { min-height: 68px; flex: none }
+main {
+  display: flex; flex-direction: column; gap: var(--gap); overflow: auto;
+  flex: 1; padding-bottom: var(--gap); scrollbar-width: none; overscroll-behavior: contain;
+}
+.widget, dialog { background: var(--canvas); border-radius: 4px; border: 1px solid #777; padding: 16px; min-width: 0 }
+.widget { flex: none }
+.player { display: flex; flex-direction: column; flex: 1 0 auto; padding-block: 5px 15px }
+.player .line .icon { margin-right: -9px }
+.player h2 svg { width: 18px }
+.dial {
+  position: relative; align-self: center; width: min(94%, 37dvh, 380px); aspect-ratio: 1; margin: auto;
+  border-radius: 50%; background: #000; box-shadow: inset 0 0 0 1px #333;
+}
+.dial::before {
+  content: ''; position: absolute; inset: 4px; border-radius: 50%;
+  background: repeating-conic-gradient(from -.4deg, #888 0 .8deg, transparent .8deg 3deg);
+  mask-image: radial-gradient(closest-side, transparent calc(100% - 5px), black calc(100% - 4px));
+}
+.dial canvas { display: block; width: calc(100% - 26px); border-radius: 50%; outline: 1px solid #444 }
+.title { margin-top: 12px }
+.title div { min-width: 0 }
+.title strong { font-size: 21px; letter-spacing: -.045em; line-height: 1.25 }
+.timeline { gap: 12px; margin: 4px 0 6px }
+input[type=range] {
+  appearance: none; width: 100%; min-width: 0; height: 36px; padding: 16px 0;
+  background: linear-gradient(white, white) no-repeat #444; background-clip: content-box;
+}
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; background: #fff; border-radius: 50% }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; background: #fff; border: 0; border-radius: 50% }
+.transport { width: 100%; max-width: 370px; margin: 0 auto; gap: 0 }
+.transport .icon:first-child { color: #aaa }
+.transport .icon[aria-pressed=true]::after { content: ''; position: absolute; margin-top: 30px; width: 4px; height: 4px; border-radius: 50%; background: white }
+.play { border-radius: 50%; width: 54px; height: 54px }
+.play svg { width: 23px; height: 23px }
+.quick { padding-block: 12px }
+.strip { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 10px -16px 0; padding-inline: 16px }
+.strip button { width: clamp(56px, 15vw, 76px); aspect-ratio: 1; padding: 3px; flex: none; border-color: transparent; border-radius: 50%; touch-action: pan-x }
+.strip [aria-pressed=true] { border-color: white }
+.strip img, .tile img { display: block; width: 100%; border-radius: 50% }
+nav { display: flex; flex: none; padding-bottom: env(safe-area-inset-bottom); background: var(--canvas); border-top: 1px solid #555 }
+nav button { flex: 1; min-height: 64px; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; border-radius: 0 }
+nav [aria-current] { color: white; box-shadow: 0 -2px white; font-weight: 600 }
+[data-page=Player] .tools, [data-page=Library] .player, .app:not([data-page=Player]) .quick,
+.tool-head button, [data-page=Adjust] .tool-head, [data-page=Adjust] .timeline, [data-page=Adjust] .transport { display: none }
+[data-page=Adjust] .player { flex: none; position: sticky; top: 0; z-index: 1; padding-bottom: 10px }
+[data-page=Adjust] .dial { width: min(22dvh, 200px) }
+[data-page=Adjust] .title strong { font-size: 16px }
+[data-page=Adjust] .title { margin-top: 5px }
+.tool-head { margin-bottom: 16px }
+.filters { display: flex; gap: 6px }
+.filters button { flex: 1; padding: 0 6px }
+.tools p { text-align: center; padding: 24px 0 12px }
+.collection { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px }
+.tile { position: relative }
+.tile .icon { position: absolute; top: 0; right: 0 }
+.tile .icon svg { width: 17px }
+.pick { display: block; width: 100%; padding: 20px 10px 12px; text-align: left; border-color: #3b3b3b }
+.pick[aria-pressed=true] { border-color: white }
+.pick img { width: 83%; margin: 0 auto 12px; outline: 1px solid #333 }
+.pick small { font-size: 11px }
+.adjustments { display: grid; gap: 12px; font-size: 13px }
+.adjustments > h2 { margin-top: 4px; padding-top: 18px; border-top: 1px solid var(--line) }
+.text { color: #bbb; font-size: 12px; min-height: 36px }
+.text svg { width: 15px }
+.palette { gap: 6px }
+.palette button { width: 10%; padding: 0; aspect-ratio: 1; min-height: 0; border: 0; color: black }
+.palette [aria-pressed=true] { outline: 1px solid white; outline-offset: 3px }
+.color { position: relative; border: 1px solid #555; padding: 8px; border-radius: 4px; text-transform: uppercase }
+.color input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0 }
+.slider { display: grid; margin-bottom: -6px }
+output { color: #ccc }
+select { background: var(--canvas) }
+.danger { color: #ff8888; margin-top: 6px }
+dialog { margin: auto; width: min(92vw, 420px); padding: 20px; color: white }
+dialog::backdrop { background: #000a }
+dialog p { margin: 1rem 0; overflow-wrap: anywhere }
+dialog .danger { margin: 0 }
+.error { position: fixed; bottom: calc(76px + env(safe-area-inset-bottom)); left: 5%; width: 90%; padding: 12px; z-index: 2; background: var(--canvas); color: #ff8888; white-space: normal }
+@media (min-width: 500px) {
+  .collection { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+}
+@media (min-width: 800px) {
+  .app { max-width: 1080px; padding-bottom: 12px }
+  header { min-height: 92px }
+  .app main { display: grid; grid-template-columns: 1fr 1.08fr; grid-template-rows: minmax(540px, 1fr); flex: none; max-height: 800px }
+  .app .player, .app .tools, .app .tool-head { display: flex; position: static }
+  .app .player { padding: 12px 24px 24px }
+  .app .dial { width: min(95%, 46dvh, 410px) }
+  .app .title strong { font-size: 24px }
+  .app .timeline, .app .transport { display: flex }
+  .app .tools { flex-direction: column; overflow: auto; scrollbar-width: thin; padding: 0 20px 20px }
+  .app .tools > * { flex-shrink: 0 }
+  .app .quick, nav, .tool-head h2 { display: none }
+  .tool-head { gap: 24px; border-bottom: 1px solid #444; background: var(--canvas); position: sticky; top: 0; z-index: 1 }
+  .tool-head button { display: flex; text-transform: uppercase; font-size: 14px; font-weight: 600; height: 60px; color: #999; border-radius: 0 }
+  .tool-head [aria-pressed=true] { color: white; box-shadow: 0 1px white }
+  .pick small { display: block; font-size: clamp(9px, 1.1vw, 11px) }
+}
+@media (max-height: 730px) and (max-width: 799px) {
+  header, nav button { min-height: 56px }
+  .dial { width: min(85%, 32dvh) }
+  .quick { padding-block: 8px }
+  .title { margin-top: 6px }
+  .timeline { margin-block: 0 }
+  .play { width: 46px; height: 46px }
+  [data-page=Adjust] .player { position: static }
+}
+@media (hover: hover) {
+  button:hover { border-color: #ddd }
+  .icon:hover, .text:hover, .tool-head button:hover { color: white; background-color: #ffffff10 }
+}
+.output > :not(main), .output .tools, .output .quick, .output .player > :not(.dial), .output .dial::before { display: none }
+.output main { background: black; height: 100dvh; padding: 0 }
+.output .player { display: flex; padding: 0; background: black; border: 0; flex: 1 }
+.output .dial { width: 100vmin; box-shadow: none }
+.output .dial canvas { width: 100%; outline: none }

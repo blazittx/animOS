@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">animOS</string>
+    <string name="title_activity_main">animOS</string>
+    <string name="package_name">app.animos.mobile</string>
+    <string name="custom_url_scheme">app.animos.mobile</string>
+</resources>
