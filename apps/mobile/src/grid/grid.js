@@ -4,22 +4,6 @@ import { findSpace, isFree } from "./collision.js";
 export const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
 export const rectOf = ({ col, row, w, h }) => ({ col, row, w, h });
 
-export function fitMobileGrid(grid, width, height) {
-  const cell = Math.min(GRID_SIZE, height / grid.rows);
-  const minColumns = grid.minColumns ?? grid.columns;
-  const columns = clamp(Math.ceil(width / cell), minColumns, 64);
-  if (columns === grid.columns) return grid;
-
-  // Round shared edges once so adjacent panels still meet on the same grid line.
-  const edge = col => Math.round(col * columns / grid.columns);
-  const widgets = grid.widgets.map(widget => {
-    const col = edge(widget.col);
-    return { ...widget, col, w: edge(widget.col + widget.w) - col };
-  });
-  if (widgets.some(w => w.w < MIN_SIZE[w.type].w)) return grid;
-  return { ...grid, minColumns, columns, widgets };
-}
-
 export function gridMetrics(width, height, { columns, rows }, mobile) {
   const cell = Math.min(GRID_SIZE, width / columns, height / rows);
   const freeWidth = Math.max(0, width - columns * cell);

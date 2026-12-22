@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addWidget, canPlace, fitMobileGrid, gridMetrics, gridPoint, moveWidget, rectOf, resizeWidget, sortWidgets, swapWidgets } from "../src/grid/grid.js";
+import { addWidget, canPlace, gridMetrics, gridPoint, moveWidget, rectOf, resizeWidget, sortWidgets, swapWidgets } from "../src/grid/grid.js";
 import { defaultGrid, formatLayoutSnippet, readLayout, readSavedLayout } from "../src/grid/setDefaultLayouts.js";
 
 const block = (id, col, row, w = 4, h = 4) => ({ id, type: "block", col, row, w, h });
@@ -9,47 +9,23 @@ const mobile = defaultGrid(true);
 
 test("grid preserves Finance desktop alignment and centers the mobile board", () => {
   assert.deepEqual(gridMetrics(1920, 1080, desktop, false), { cell: 45, x: 196.2, y: 104.4 });
-  assert.deepEqual(gridMetrics(360, 844, mobile, true), { cell: 45, x: 0, y: 17 });
+  assert.deepEqual(gridMetrics(390, 844, mobile, true), { cell: 45, x: 15, y: 17 });
   for (const [width, grid] of [[320, mobile], [768, desktop], [1260, desktop]]) {
     const { cell, x, y } = gridMetrics(width, 620, grid, grid === mobile);
     assert.ok(x >= 0 && y >= 0 && x + cell * grid.columns <= width);
   }
 });
 
-test("all mobile pages fill the width without scrolling or overlapping", () => {
+test("phone grids fit the space between the status bar and home indicator", () => {
   for (const [width, height, top, bottom] of [
     [320, 568, 20, 0], [375, 667, 20, 0], [390, 844, 47, 34],
-    [393, 852, 59, 34], [430, 932, 59, 34], [600, 900, 0, 0], [844, 390, 0, 21],
+    [393, 852, 59, 34], [430, 932, 59, 34],
   ]) {
     const available = height - top - bottom;
-    for (const page of ["home", "library", "settings", "design"]) {
-      const grid = fitMobileGrid(defaultGrid(true, page), width, available);
-      const { cell, y } = gridMetrics(width, available, grid, true);
-      assert.ok(Math.abs(cell * grid.columns - width) < 0.001);
-      assert.ok(y >= 0 && y + cell * grid.rows <= available + 0.001);
-      assert.ok(grid.widgets.every(w => canPlace(w, grid)));
-      assert.equal(grid.widgets.reduce((area, w) => area + w.w * w.h, 0), grid.columns * grid.rows);
-    }
+    const { cell, x, y } = gridMetrics(width, available, mobile, true);
+    assert.ok(x >= 0 && x + cell * mobile.columns <= width);
+    assert.ok(y >= 0 && y + cell * mobile.rows <= available + 0.001);
   }
-});
-
-test("mobile panels share rounded boundaries without changing the saved grid", () => {
-  const wide = fitMobileGrid(mobile, 430, 839);
-  assert.equal(wide.columns, 10);
-  assert.deepEqual(wide.widgets.map(w => [w.col, w.w]), [[0, 6], [6, 4], [0, 10], [0, 10], [0, 5], [5, 5]]);
-  assert.equal(mobile.columns, 8);
-  assert.equal(fitMobileGrid(mobile, 360, 810), mobile);
-  assert.deepEqual(readSavedLayout(JSON.stringify(wide), mobile), wide);
-});
-
-test("saving a panel edit in landscape does not lock the phone to landscape columns", () => {
-  const landscape = fitMobileGrid(mobile, 838, 409);
-  landscape.widgets[0].locked = true;
-  const saved = readSavedLayout(JSON.stringify(landscape), mobile);
-  const portrait = fitMobileGrid(saved, 393, 759);
-  assert.equal(portrait.columns, 10);
-  assert.ok(portrait.widgets[0].locked);
-  assert.ok(portrait.widgets.every(w => canPlace(w, portrait)));
 });
 
 test("short viewports fit the full grid without page scrolling", () => {

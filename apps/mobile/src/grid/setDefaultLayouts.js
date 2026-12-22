@@ -71,9 +71,6 @@ function validateLayout(data, base, defaults) {
   const { columns, rows, pattern, gap, radius, widgets } = Array.isArray(data)
     ? { ...base, widgets: data } : data;
   const grid = { columns, rows, pattern, gap, radius, widgets: [] };
-  if (Number.isInteger(data.minColumns) && data.minColumns >= 6 && data.minColumns <= columns) {
-    grid.minColumns = data.minColumns;
-  }
   if (![columns, rows, gap, radius].every(Number.isInteger) ||
       columns < 6 || columns > 64 || rows < 4 || rows > 100 ||
       gap < 0 || gap > 32 || radius < 0 || radius > 32 ||

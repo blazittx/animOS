@@ -57,7 +57,6 @@ export default function SettingsDialog({ dialog, grid, defaults, commit, update,
       update(next);
     } else if (kind === "Grid settings") {
       const next = { ...grid, columns: +data.columns, rows: +data.rows, pattern: data.pattern, gap: +data.gap, radius: +data.radius };
-      if (next.columns !== grid.columns) delete next.minColumns;
       if (!grid.widgets.every(w => canPlace(w, next))) return setError("Move or resize panels to fit the new grid first.");
       commit(next);
     } else if (kind === "Import layout") {

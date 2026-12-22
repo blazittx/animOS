@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { defaultGrid, readSavedLayout } from "./setDefaultLayouts.js";
-import { fitMobileGrid, gridMetrics } from "./grid.js";
+import { gridMetrics } from "./grid.js";
 import { MOBILE_BREAKPOINT } from "./constants.js";
 
 function load(mobile, page) {
@@ -19,12 +19,11 @@ function load(mobile, page) {
 export function useWidgets(scroller, page) {
   const [{ width, height }, setViewport] = useState({ width: innerWidth, height: innerHeight });
   const [layouts, setLayouts] = useState({});
-  const mobile = width < MOBILE_BREAKPOINT || (height < 500 && matchMedia("(pointer: coarse)").matches);
+  const mobile = width < MOBILE_BREAKPOINT;
   const mode = mobile ? "mobile" : "desktop";
   const initial = useMemo(() => load(mobile, page), [mobile, page]);
   const current = layouts[initial.key] ?? initial;
-  const { grid: saved, past, future } = current;
-  const grid = useMemo(() => mobile ? fitMobileGrid(saved, width, height) : saved, [mobile, saved, width, height]);
+  const { grid, past, future } = current;
 
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => setViewport(entry.contentRect));
@@ -44,12 +43,12 @@ export function useWidgets(scroller, page) {
 
   function commit(next) {
     if (JSON.stringify(grid) === JSON.stringify(next)) return;
-    save(next, { past: [...past.slice(-49), saved], future: [] });
+    save(next, { past: [...past.slice(-49), grid], future: [] });
   }
 
   return {
-    ...current, grid, mode, commit, metrics: gridMetrics(width, height, grid, mobile),
-    undo: past.length ? () => save(past.at(-1), { past: past.slice(0, -1), future: [saved, ...future] }) : null,
-    redo: future.length ? () => save(future[0], { past: [...past, saved], future: future.slice(1) }) : null,
+    ...current, mode, commit, metrics: gridMetrics(width, height, grid, mobile),
+    undo: past.length ? () => save(past.at(-1), { past: past.slice(0, -1), future: [grid, ...future] }) : null,
+    redo: future.length ? () => save(future[0], { past: [...past, grid], future: future.slice(1) }) : null,
   };
 }
