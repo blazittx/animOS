@@ -16,7 +16,7 @@ function load(mobile, page) {
   }
 }
 
-export function useWidgets(scroller, page) {
+export function useWidgets(scroller, page, editing) {
   const [{ width, height }, setViewport] = useState({ width: innerWidth, height: innerHeight });
   const [layouts, setLayouts] = useState({});
   const mobile = width < MOBILE_BREAKPOINT;
@@ -46,8 +46,9 @@ export function useWidgets(scroller, page) {
     save(next, { past: [...past.slice(-49), grid], future: [] });
   }
 
+  const bounds = editing ? { columns: grid.columns, rows: grid.rows + 2 } : grid;
   return {
-    ...current, mode, commit, metrics: gridMetrics(width, height, grid, mobile),
+    ...current, mode, commit, metrics: gridMetrics(width, height, bounds, mobile),
     undo: past.length ? () => save(past.at(-1), { past: past.slice(0, -1), future: [grid, ...future] }) : null,
     redo: future.length ? () => save(future[0], { past: [...past, grid], future: future.slice(1) }) : null,
   };

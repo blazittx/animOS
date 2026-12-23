@@ -22,8 +22,10 @@ Android and iOS and as an installable web app. Use Node.js 24+ and run
 The Finance page template lives in `apps/mobile/src/grid`. The 8-column phone
 board and 34-column desktop board save their layouts separately for each page.
 
-- Only Ctrl + mouse drag can move, resize or swap panels. Touch gestures never edit the layout.
-  Hold Ctrl when opening **Edit panel** to enter a position and size manually.
+- Touch and hold a panel or empty space for half a second to edit. Drag a panel to move
+  or swap it, drag an edge or corner to resize, or tap the panel for options.
+  Changes save automatically. Tap **Done** to return to normal controls.
+- With a mouse, hold Ctrl to drag or resize, or Ctrl-click **Edit panel** for exact dimensions.
 - Pin preserves a panel's position during auto-sort. Lock prevents dragging,
   resizing and swapping.
 - Tap **animOS** to open the menu for board settings, adding/restoring panels, notes, auto-sort,
