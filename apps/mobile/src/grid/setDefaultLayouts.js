@@ -1,15 +1,15 @@
-import { DESKTOP, MOBILE, GRID_STYLE, MIN_SIZE } from "./constants.js";
+import { DESKTOP, MOBILE, MOBILE_HOME, GRID_STYLE, MIN_SIZE } from "./constants.js";
 import { canPlace } from "./grid.js";
 
 // Each panel has a phone and desktop rectangle: column, row, width, height.
 const layouts = {
   home: {
     brand:        [[0, 0, 5, 2], [12, 0, 6, 2]],
-    importLink:   [[5, 0, 3, 2], [18, 0, 4, 2]],
-    player:       [[0, 2, 8, 11], [12, 2, 10, 12]],
-    quick:        [[0, 13, 8, 3], [12, 14, 10, 3]],
-    libraryLink:  [[0, 16, 4, 2], [12, 17, 5, 2]],
-    settingsLink: [[4, 16, 4, 2], [17, 17, 5, 2]],
+    importLink:   [[5, 0, 5, 2], [18, 0, 4, 2]],
+    player:       [[0, 2, 10, 14], [12, 2, 10, 12]],
+    quick:        [[0, 16, 10, 4], [12, 14, 10, 3]],
+    libraryLink:  [[0, 20, 5, 2], [12, 17, 5, 2]],
+    settingsLink: [[5, 20, 5, 2], [17, 17, 5, 2]],
   },
   library: {
     backLink:   [[0, 0, 5, 2], [6, 0, 16, 2]],
@@ -39,7 +39,8 @@ export function defaultGrid(mobile, page = "home") {
     }
     return { id: type, type, col, row, w, h, locked: false, pinned: type === "player", settings };
   });
-  return { ...(mobile ? MOBILE : DESKTOP), ...GRID_STYLE, widgets };
+  const board = mobile ? (page === "home" ? MOBILE_HOME : MOBILE) : DESKTOP;
+  return { ...board, ...GRID_STYLE, widgets };
 }
 
 export const formatLayoutSnippet = (layout, name) =>
