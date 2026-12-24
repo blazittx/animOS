@@ -19,8 +19,9 @@ Android and iOS and as an installable web app. Use Node.js 24+ and run
 
 ## Layout
 
-The Finance page template lives in `apps/mobile/src/grid`. The 8-column phone
-board and 34-column desktop board save their layouts separately for each page.
+The Finance page template lives in `apps/mobile/src/grid`. Home uses a 10-column
+phone board; other phone pages use 8 columns. The desktop board is 34 columns.
+Each page and screen size saves its layout separately.
 
 - Touch and hold a panel or empty space for half a second to edit. Drag a panel to move
   or swap it, drag an edge or corner to resize, or tap the panel for options.

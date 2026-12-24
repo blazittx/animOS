@@ -1,6 +1,7 @@
 export const MOBILE_BREAKPOINT = 768;
 export const DESKTOP = { columns: 34, rows: 19 };
 export const MOBILE = { columns: 8, rows: 18 };
+export const MOBILE_HOME = { columns: 10, rows: 22 };
 export const GRID_SIZE = 45;
 export const GRID_STYLE = { gap: 24, radius: 4, pattern: "lines" };
 

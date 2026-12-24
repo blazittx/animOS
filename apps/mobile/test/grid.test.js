@@ -9,7 +9,7 @@ const mobile = defaultGrid(true);
 
 test("grid preserves Finance desktop alignment and centers the mobile board", () => {
   assert.deepEqual(gridMetrics(1920, 1080, desktop, false), { cell: 45, x: 196.2, y: 104.4 });
-  assert.deepEqual(gridMetrics(390, 844, mobile, true), { cell: 45, x: 15, y: 17 });
+  assert.deepEqual(gridMetrics(390, 844, mobile, true), { cell: 38.36363636363637, x: 3.1818181818181586, y: 0 });
   for (const [width, grid] of [[320, mobile], [768, desktop], [1260, desktop]]) {
     const { cell, x, y } = gridMetrics(width, 620, grid, grid === mobile);
     assert.ok(x >= 0 && y >= 0 && x + cell * grid.columns <= width);
@@ -47,7 +47,12 @@ test("every page fits and round-trips independently on phone and desktop", () =>
 });
 
 test("page controls are required grid widgets and layouts cannot replace another page", () => {
+  assert.equal(mobile.columns, 10);
+  assert.equal(mobile.rows, 22);
   assert.deepEqual(mobile.widgets.map(w => w.type), ["brand", "importLink", "player", "quick", "libraryLink", "settingsLink"]);
+  assert.deepEqual(mobile.widgets.map(({ col, row, w, h }) => [col, row, w, h]), [
+    [0, 0, 5, 2], [5, 0, 5, 2], [0, 2, 10, 14], [0, 16, 10, 4], [0, 20, 5, 2], [5, 20, 5, 2],
+  ]);
   for (const page of ["home", "library", "settings", "design"]) {
     const grid = defaultGrid(true, page);
     const top = grid.widgets.filter(w => w.row === 0);
@@ -82,7 +87,7 @@ test("new panels fill vacancies without duplicating controls", () => {
   const grid = { ...defaultGrid(true), rows: mobile.rows + 4 };
   assert.equal(addWidget(grid, "player"), null);
   const next = addWidget(grid, "block", { col: 7, row: 0 });
-  assert.deepEqual(rectOf(next), { col: 4, row: mobile.rows, w: 4, h: 4 });
+  assert.deepEqual(rectOf(next), { col: 6, row: mobile.rows, w: 4, h: 4 });
   grid.widgets.push(next);
   grid.widgets.push(addWidget(grid, "block"));
   assert.equal(addWidget(grid, "block"), null);
